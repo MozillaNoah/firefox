@@ -176,7 +176,7 @@ class LibrarySubMenusMultipleSelectionToolbarRobot {
             closeToolbarButton().click()
             Log.i(TAG, "closeToolbarReturnToHistory: Clicked the navigate up toolbar button")
 
-            HistoryRobot(composeTestRule).interact()
+            HistoryRobot().interact()
             return HistoryRobot.Transition(composeTestRule)
         }
 
