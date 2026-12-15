@@ -14,7 +14,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.R as appcompatR
 import androidx.core.view.MenuProvider
-import androidx.fragment.compose.content
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -24,21 +23,19 @@ import kotlinx.coroutines.flow.map
 import mozilla.components.browser.state.state.recover.RecoverableTab
 import mozilla.components.lib.state.ext.consumeFrom
 import mozilla.components.lib.state.ext.flowScoped
-import mozilla.components.lib.state.ext.observeAsComposableState
 import mozilla.components.lib.state.helpers.StoreProvider.Companion.fragmentStore
 import mozilla.components.support.base.feature.UserInteractionHandler
 import mozilla.telemetry.glean.private.NoExtras
 import org.mozilla.fenix.GleanMetrics.RecentlyClosedTabs
 import org.mozilla.fenix.R
 import org.mozilla.fenix.components.appstate.AppAction
+import org.mozilla.fenix.databinding.FragmentRecentlyClosedTabsBinding
 import org.mozilla.fenix.e2e.SystemInsetsPaddedFragment
 import org.mozilla.fenix.ext.openToBrowser
 import org.mozilla.fenix.ext.requireComponents
 import org.mozilla.fenix.ext.setTextColor
 import org.mozilla.fenix.ext.showToolbar
 import org.mozilla.fenix.library.LibraryPageFragment
-import org.mozilla.fenix.library.recentlyclosed.ui.RecentlyClosedScreen
-import org.mozilla.fenix.theme.FirefoxTheme
 
 /** Screen showing all recently closed tabs. */
 @Suppress("TooManyFunctions")
@@ -111,6 +108,7 @@ class RecentlyClosedFragment :
         container: ViewGroup?,
         savedInstanceState: Bundle?,
     ): View {
+        val binding = FragmentRecentlyClosedTabsBinding.inflate(inflater, container, false)
         recentlyClosedFragmentStore =
             fragmentStore(
                     RecentlyClosedFragmentState(
@@ -134,15 +132,12 @@ class RecentlyClosedFragment :
                 openToBrowser = { url -> openItem(url) },
             )
         recentlyClosedInteractor = RecentlyClosedFragmentInteractor(recentlyClosedController)
-
-        val composeView = content {
-            FirefoxTheme {
-                val state = recentlyClosedFragmentStore.observeAsComposableState { it }.value
-                RecentlyClosedScreen(state = state, interactor = recentlyClosedInteractor)
-            }
-        }
-        _recentlyClosedFragmentView = RecentlyClosedFragmentView(composeView)
-        return composeView
+        _recentlyClosedFragmentView =
+            RecentlyClosedFragmentView(
+                binding.recentlyClosedLayout,
+                recentlyClosedInteractor,
+            )
+        return binding.root
     }
 
     override fun onDestroyView() {

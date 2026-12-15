@@ -13,6 +13,7 @@ import org.mozilla.fenix.customannotations.SkipLeaks
 import org.mozilla.fenix.helpers.FenixTestRule
 import org.mozilla.fenix.helpers.HomeActivityIntentTestRule
 import org.mozilla.fenix.helpers.TestAssetHelper.getGenericAsset
+import org.mozilla.fenix.helpers.TestHelper.longTapSelectItem
 import org.mozilla.fenix.helpers.perf.DetectMemoryLeaksRule
 import org.mozilla.fenix.ui.robots.browserScreen
 import org.mozilla.fenix.ui.robots.homeScreen
@@ -53,11 +54,11 @@ class RecentlyClosedTabsTest {
             .clickHistoryButton {}
             .openRecentlyClosedTabs {
                 waitForListToExist()
-                longTapSelectRecentlyClosedItem(firstPage.url)
-                longTapSelectRecentlyClosedItem(secondPage.url)
+                longTapSelectItem(firstPage.url)
+                longTapSelectItem(secondPage.url)
                 openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
             }
-            .clickOpenInNewTab {
+            .clickOpenInNewTab(composeTestRule) {
                 // URL verification to be removed once https://bugzilla.mozilla.org/show_bug.cgi?id=1839179 is fixed.
                 browserScreen(composeTestRule) {
                         verifyPageContent(secondPage.content)
@@ -94,11 +95,11 @@ class RecentlyClosedTabsTest {
             .clickHistoryButton {}
             .openRecentlyClosedTabs {
                 waitForListToExist()
-                longTapSelectRecentlyClosedItem(firstPage.url)
-                longTapSelectRecentlyClosedItem(secondPage.url)
+                longTapSelectItem(firstPage.url)
+                longTapSelectItem(secondPage.url)
                 openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
             }
-            .clickOpenInPrivateTab {
+            .clickOpenInPrivateTab(composeTestRule) {
                 // URL verification to be removed once https://bugzilla.mozilla.org/show_bug.cgi?id=1839179 is fixed.
                 browserScreen(composeTestRule) {
                         verifyPageContent(secondPage.content)
@@ -136,8 +137,8 @@ class RecentlyClosedTabsTest {
             .clickHistoryButton {}
             .openRecentlyClosedTabs {
                 waitForListToExist()
-                longTapSelectRecentlyClosedItem(firstPage.url)
-                longTapSelectRecentlyClosedItem(secondPage.url)
+                longTapSelectItem(firstPage.url)
+                longTapSelectItem(secondPage.url)
             }
             .clickShare {
                 verifyShareTabsOverlay(firstPage.title, secondPage.title)
