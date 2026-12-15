@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,11 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CollectionInfo
-import androidx.compose.ui.semantics.CollectionItemInfo
-import androidx.compose.ui.semantics.collectionInfo
-import androidx.compose.ui.semantics.collectionItemInfo
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import mozilla.components.compose.base.annotation.FlexibleWindowPreview
 import mozilla.components.compose.base.theme.ThemedValue
@@ -93,14 +88,10 @@ private fun HistoryMetadataGroupList(
     interactor: HistoryMetadataGroupInteractor,
 ) {
     LazyColumn(
-        modifier =
-            Modifier.fillMaxSize().testTag(HISTORY_METADATA_GROUP_LIST_TEST_TAG).semantics {
-                collectionInfo = CollectionInfo(rowCount = items.size, columnCount = 1)
-            },
+        modifier = Modifier.fillMaxSize().testTag(HISTORY_METADATA_GROUP_LIST_TEST_TAG),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        itemsIndexed(items = items, key = { _, item -> "${item.historyMetadataKey}-${item.visitedAt}" }) { index, item
-            ->
+        items(items = items, key = { "${it.historyMetadataKey}-${it.visitedAt}" }) { item ->
             val toggleSelection = {
                 if (item.selected) {
                     interactor.deselect(item)
@@ -123,16 +114,7 @@ private fun HistoryMetadataGroupList(
                 onDeleteClick = { interactor.onDelete(setOf(item)) },
                 modifier =
                     Modifier.width(FirefoxTheme.layout.size.containerMaxWidth)
-                        .testTag("$HISTORY_METADATA_GROUP_ITEM_TEST_TAG.${item.url}")
-                        .semantics {
-                            collectionItemInfo =
-                                CollectionItemInfo(
-                                    rowIndex = index,
-                                    rowSpan = 1,
-                                    columnIndex = 0,
-                                    columnSpan = 1,
-                                )
-                        },
+                        .testTag("$HISTORY_METADATA_GROUP_ITEM_TEST_TAG.${item.url}"),
             )
         }
     }
