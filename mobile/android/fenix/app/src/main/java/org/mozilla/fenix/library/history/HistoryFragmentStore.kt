@@ -139,7 +139,7 @@ sealed class HistoryFragmentAction : Action {
     /** A back press event has been dispatched. */
     object BackPressed : HistoryFragmentAction()
 
-    /** Updates the empty state of [org.mozilla.fenix.library.history.HistoryView]. */
+    /** Updates the empty state of the History screen. */
     data class ChangeEmptyState(val isEmpty: Boolean) : HistoryFragmentAction()
 
     /**
