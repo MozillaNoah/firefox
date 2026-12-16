@@ -26,7 +26,6 @@ import org.mozilla.fenix.components.usecases.ShareUseCases
 import org.mozilla.fenix.ext.components
 import org.mozilla.fenix.library.history.History
 import org.mozilla.fenix.library.history.toPendingDeletionHistory
-import org.mozilla.fenix.library.historymetadata.HistoryMetadataGroupFragment.DeleteAllConfirmationDialogFragment
 import org.mozilla.fenix.library.historymetadata.HistoryMetadataGroupFragmentAction
 import org.mozilla.fenix.library.historymetadata.HistoryMetadataGroupFragmentDirections
 import org.mozilla.fenix.library.historymetadata.HistoryMetadataGroupFragmentStore
@@ -75,7 +74,7 @@ interface HistoryMetadataGroupController {
     /** Deletes the given history metadata [items] from storage. */
     fun handleDelete(items: Set<History.Metadata>)
 
-    /** Displays a [DeleteAllConfirmationDialogFragment] prompt. */
+    /** Displays a prompt to confirm the deletion of all the items in this group. */
     fun handleDeleteAll()
 
     /** Deletes history metadata items in this group. */

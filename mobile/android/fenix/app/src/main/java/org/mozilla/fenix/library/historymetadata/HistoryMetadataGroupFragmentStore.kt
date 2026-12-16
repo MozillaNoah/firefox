@@ -10,7 +10,6 @@ import mozilla.components.lib.state.Store
 import org.mozilla.fenix.components.AppStore
 import org.mozilla.fenix.library.history.History
 import org.mozilla.fenix.library.history.PendingDeletionHistory
-import org.mozilla.fenix.library.historymetadata.view.HistoryMetadataGroupView
 
 /**
  * The [Store] for holding the [HistoryMetadataGroupFragmentState] and applying [HistoryMetadataGroupFragmentAction]s.
@@ -45,7 +44,7 @@ sealed class HistoryMetadataGroupFragmentAction : Action {
 
     object DeleteAll : HistoryMetadataGroupFragmentAction()
 
-    /** Updates the empty state of [HistoryMetadataGroupView]. */
+    /** Updates the empty state of the History search group screen. */
     data class ChangeEmptyState(val isEmpty: Boolean) : HistoryMetadataGroupFragmentAction()
 }
 
