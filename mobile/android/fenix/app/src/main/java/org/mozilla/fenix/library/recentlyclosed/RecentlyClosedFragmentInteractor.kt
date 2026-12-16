@@ -5,6 +5,20 @@
 package org.mozilla.fenix.library.recentlyclosed
 
 import mozilla.components.browser.state.state.recover.TabState
+import org.mozilla.fenix.selection.SelectionInteractor
+
+/** Interactor handling user interactions on the Recently closed tabs screen. */
+interface RecentlyClosedInteractor : SelectionInteractor<TabState> {
+    /** Called when the view more history option is tapped. */
+    fun onNavigateToHistory()
+
+    /**
+     * Called when recently closed tab is selected for deletion.
+     *
+     * @param tab the recently closed tab to delete.
+     */
+    fun onDelete(tab: TabState)
+}
 
 /** Interactor for the recently closed screen Provides implementations for the RecentlyClosedInteractor */
 class RecentlyClosedFragmentInteractor(private val recentlyClosedController: RecentlyClosedController) :
