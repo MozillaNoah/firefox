@@ -7,6 +7,8 @@ package org.mozilla.fenix.ui.robots
 import android.net.Uri
 import android.util.Log
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -15,31 +17,26 @@ import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withChild
-import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withParent
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
-import org.hamcrest.Matchers.allOf
 import org.mozilla.fenix.R
 import org.mozilla.fenix.helpers.Constants.TAG
 import org.mozilla.fenix.helpers.DataGenerationHelper.getStringResource
 import org.mozilla.fenix.helpers.TestAssetHelper.waitingTime
 import org.mozilla.fenix.helpers.TestHelper.mDevice
-import org.mozilla.fenix.helpers.click
 import org.mozilla.fenix.helpers.ext.waitNotNull
+import org.mozilla.fenix.library.LibraryTestTag
 import org.mozilla.fenix.tabstray.TabsTrayTestTag
 
 /*
  * Implementation of Robot Pattern for the multiple selection toolbar of History and Bookmarks menus.
  */
-class LibrarySubMenusMultipleSelectionToolbarRobot {
+class LibrarySubMenusMultipleSelectionToolbarRobot(private val composeTestRule: ComposeTestRule) {
 
     fun verifyMultiSelectionCheckmark() {
         Log.i(TAG, "verifyMultiSelectionCheckmark: Trying to verify that the multi-selection checkmark is displayed")
-        onView(withId(R.id.checkmark)).check(matches(isDisplayed()))
+        composeTestRule.waitForNode(selectedLibrarySiteItem()).assertIsDisplayed()
         Log.i(TAG, "verifyMultiSelectionCheckmark: Verified that the multi-selection checkmark is displayed")
     }
 
@@ -48,28 +45,9 @@ class LibrarySubMenusMultipleSelectionToolbarRobot {
             TAG,
             "verifyMultiSelectionCheckmark: Trying to verify that the multi-selection checkmark for item with url: $url is displayed",
         )
-        onView(
-                allOf(
-                    withId(R.id.checkmark),
-                    withParent(
-                        withParent(
-                            withChild(
-                                allOf(
-                                    withId(R.id.url),
-                                    withText(url.toString()),
-                                )
-                            )
-                        )
-                    ),
-                    // This is used as part of the `multiSelectionToolbarItemsTest` test. Somehow, in the view
-                    // hierarchy,
-                    // the match above is finding two checkmark views - one visible, one hidden, which is throwing off
-                    // the matcher. This 'isDisplayed' check is a hacky workaround for this, we're explicitly ignoring
-                    // the hidden one. Why are there two to begin with, though?
-                    isDisplayed(),
-                )
-            )
-            .check(matches(isDisplayed()))
+        composeTestRule
+            .waitForNode(selectedLibrarySiteItem() and hasText(url.toString(), substring = true))
+            .assertIsDisplayed()
         Log.i(
             TAG,
             "verifyMultiSelectionCheckmark: Verified that the multi-selection checkmark for item with url: $url is displayed",
@@ -81,7 +59,12 @@ class LibrarySubMenusMultipleSelectionToolbarRobot {
             TAG,
             "verifyMultiSelectionCounter: Trying to verify that the multi-selection toolbar containing: \"$counterNumber selected\" is displayed",
         )
-        onView(withText("$counterNumber selected")).check(matches(isDisplayed()))
+        composeTestRule
+            .waitForNode(
+                libraryTopBarTitle(getStringResource(R.string.history_multi_select_title, counterNumber)),
+                useUnmergedTree = true,
+            )
+            .assertIsDisplayed()
         Log.i(
             TAG,
             "verifyMultiSelectionCounter: Verified that the multi-selection toolbar containing: \"$counterNumber selected\" is displayed",
@@ -105,7 +88,7 @@ class LibrarySubMenusMultipleSelectionToolbarRobot {
             TAG,
             "verifyShareHistoryButton: Trying to verify that the multi-selection share history button is displayed",
         )
-        shareHistoryButton().check(matches(isDisplayed()))
+        composeTestRule.waitForNode(hasTestTag(LibraryTestTag.SHARE_BUTTON)).assertIsDisplayed()
         Log.i(TAG, "verifyShareHistoryButton: Verified that the multi-selection share history button is displayed")
     }
 
@@ -135,13 +118,13 @@ class LibrarySubMenusMultipleSelectionToolbarRobot {
 
     fun verifyCloseToolbarButton() {
         Log.i(TAG, "verifyCloseToolbarButton: Trying to verify that the navigate up toolbar button is displayed")
-        closeToolbarButton().check(matches(isDisplayed()))
+        composeTestRule.waitForNode(libraryNavigateUpButton()).assertIsDisplayed()
         Log.i(TAG, "verifyCloseToolbarButton: Verified that the navigate up toolbar button is displayed")
     }
 
     fun clickShareHistoryButton() {
         Log.i(TAG, "clickShareHistoryButton: Trying to click the multi-selection share history button")
-        shareHistoryButton().click()
+        composeTestRule.clickNode(hasTestTag(LibraryTestTag.SHARE_BUTTON))
         Log.i(TAG, "clickShareHistoryButton: Clicked the multi-selection share history button")
 
         mDevice.waitNotNull(
@@ -152,7 +135,7 @@ class LibrarySubMenusMultipleSelectionToolbarRobot {
 
     fun clickMultiSelectionDelete() {
         Log.i(TAG, "clickMultiSelectionDelete: Trying to click the multi-selection delete button")
-        deleteButton().click()
+        composeTestRule.clickNode(clickableWithText(getStringResource(R.string.bookmark_menu_delete_button)))
         Log.i(TAG, "clickMultiSelectionDelete: Clicked the multi-selection delete button")
     }
 
@@ -173,16 +156,18 @@ class LibrarySubMenusMultipleSelectionToolbarRobot {
     class Transition(private val composeTestRule: ComposeTestRule) {
         fun closeToolbarReturnToHistory(interact: HistoryRobot.() -> Unit): HistoryRobot.Transition {
             Log.i(TAG, "closeToolbarReturnToHistory: Trying to click the navigate up toolbar button")
-            closeToolbarButton().click()
+            composeTestRule.clickNode(libraryNavigateUpButton())
             Log.i(TAG, "closeToolbarReturnToHistory: Clicked the navigate up toolbar button")
 
-            HistoryRobot().interact()
+            HistoryRobot(composeTestRule).interact()
             return HistoryRobot.Transition(composeTestRule)
         }
 
         fun clickOpenNewTab(interact: TabDrawerRobot.() -> Unit): TabDrawerRobot.Transition {
             Log.i(TAG, "clickOpenNewTab: Trying to click the multi-select \"Open in a new tab\" context menu button")
-            openInNewTabButton().click()
+            composeTestRule.clickNode(
+                clickableWithText(getStringResource(R.string.bookmark_menu_open_in_new_tab_button))
+            )
             Log.i(TAG, "clickOpenNewTab: Clicked the multi-select \"Open in a new tab\" context menu button")
             Log.i(TAG, "clickOpenNewTab: Trying to verify that the tabs tray exists")
             composeTestRule.onNodeWithTag(TabsTrayTestTag.TABS_TRAY).assertExists()
@@ -212,7 +197,9 @@ class LibrarySubMenusMultipleSelectionToolbarRobot {
                 TAG,
                 "clickOpenPrivateTab: Trying to click the multi-select \"Open in a private tab\" context menu button",
             )
-            openInPrivateTabButton().click()
+            composeTestRule.clickNode(
+                clickableWithText(getStringResource(R.string.bookmark_menu_open_in_private_tab_button))
+            )
             Log.i(TAG, "clickOpenPrivateTab: Clicked the multi-select \"Open in a private tab\" context menu button")
 
             TabDrawerRobot(composeTestRule).interact()
@@ -225,22 +212,12 @@ fun multipleSelectionToolbar(
     composeTestRule: ComposeTestRule,
     interact: LibrarySubMenusMultipleSelectionToolbarRobot.() -> Unit,
 ): LibrarySubMenusMultipleSelectionToolbarRobot.Transition {
-    LibrarySubMenusMultipleSelectionToolbarRobot().interact()
+    LibrarySubMenusMultipleSelectionToolbarRobot(composeTestRule).interact()
     return LibrarySubMenusMultipleSelectionToolbarRobot.Transition(composeTestRule)
 }
-
-private fun closeToolbarButton() = onView(withContentDescription("Navigate up"))
-
-private fun shareHistoryButton() = onView(withId(R.id.share_history_multi_select))
-
-private fun openInNewTabButton() = onView(withText("Open in new tab"))
 
 private fun redesignedBookmarksOpenInNewTabButton(composeTestRule: ComposeTestRule) =
     composeTestRule.onNodeWithText(getStringResource(R.string.bookmark_menu_open_in_new_tab_button))
 
-private fun openInPrivateTabButton() = onView(withText("Open in private tab"))
-
 private fun redesignedBookmarksDeleteButton(composeTestRule: ComposeTestRule) =
     composeTestRule.onNodeWithText(getStringResource(R.string.bookmark_menu_delete_button))
-
-private fun deleteButton() = onView(withText("Delete"))

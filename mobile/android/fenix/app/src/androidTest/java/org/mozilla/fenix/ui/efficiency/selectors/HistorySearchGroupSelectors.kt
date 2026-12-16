@@ -6,25 +6,27 @@ package org.mozilla.fenix.ui.efficiency.selectors
 
 import org.mozilla.fenix.R
 import org.mozilla.fenix.helpers.DataGenerationHelper.getStringResource
+import org.mozilla.fenix.library.LibraryTestTag
+import org.mozilla.fenix.library.historymetadata.view.HistoryMetadataGroupTestTag
 import org.mozilla.fenix.ui.efficiency.helpers.PageReadinessProfiles
 import org.mozilla.fenix.ui.efficiency.helpers.Selector
 import org.mozilla.fenix.ui.efficiency.helpers.SelectorContainer
 import org.mozilla.fenix.ui.efficiency.helpers.SelectorStrategy
 
 object HistorySearchGroupSelectors : SelectorContainer {
-    val NAVIGATION_TOOLBAR =
+    val TOP_BAR =
         Selector(
-            strategy = SelectorStrategy.UIAUTOMATOR_WITH_RES_ID,
-            value = "navigationToolbar",
-            description = "Library navigation toolbar",
+            strategy = SelectorStrategy.COMPOSE_BY_TAG,
+            value = LibraryTestTag.TOP_BAR,
+            description = "Library top bar",
             readiness = PageReadinessProfiles.IDENTITY_ANCHOR,
         )
 
-    val ITEM_URL =
+    val ITEM =
         Selector(
-            strategy = SelectorStrategy.UIAUTOMATOR_WITH_RES_ID,
-            value = "url",
-            description = "Search group item URL",
+            strategy = SelectorStrategy.COMPOSE_BY_TAG,
+            value = LibraryTestTag.SITE_ITEM,
+            description = "Search group item",
             readiness = PageReadinessProfiles.READY_CONTENT,
         )
 
@@ -33,42 +35,27 @@ object HistorySearchGroupSelectors : SelectorContainer {
     @Suppress("ktlint:standard:function-naming", "FunctionName")
     fun TOOLBAR_TITLE(searchTerm: String = "") =
         Selector(
-            strategy = SelectorStrategy.UIAUTOMATOR_WITH_TEXT,
+            strategy = SelectorStrategy.COMPOSE_BY_TEXT_UNDER_TAG,
             value = searchTerm,
+            secondaryValue = LibraryTestTag.TOP_BAR,
             description = "'$searchTerm' search group toolbar title",
         )
 
-    // Espresso and not UiAutomator, deliberately: this row gets long-pressed to enter multi-selection mode,
-    // and UiObject.longClick() is not held long enough for it — the row treats the gesture as a tap and opens
-    // the page instead, which silently takes the test to the browser. Espresso's longClick() honours the
-    // platform long-press timeout, which is what the legacy robot relies on.
+    // A Compose node, so mozLongClick holds the press for the full long-press duration through the Compose
+    // test input; a short UiAutomator press would be handled as a tap and open the page instead.
     @Suppress("ktlint:standard:function-naming", "FunctionName")
     fun ITEM_WITH_URL(url: String = "") =
         Selector(
-            strategy = SelectorStrategy.ESPRESSO_BY_TEXT,
+            strategy = SelectorStrategy.COMPOSE_BY_TEXT_UNDER_TAG,
             value = url,
+            secondaryValue = HistoryMetadataGroupTestTag.LIST,
             description = "Search group item '$url'",
         )
 
-    // On this screen the row's overflow view is repurposed as a per-row delete cross carrying the content
-    // description "Delete" (HistoryMetadataGroupItemViewHolder). Every row has one, so the row is identified
-    // by its sibling URL text, exactly as the legacy robot does.
-    @Suppress("ktlint:standard:function-naming", "FunctionName")
-    fun ITEM_DELETE_BUTTON(url: String = "") =
-        Selector(
-            strategy = SelectorStrategy.ESPRESSO_BY_ID_WITH_SIBLING_TEXT,
-            value = "overflow_menu",
-            secondaryValue = url,
-            description = "Delete button for '$url'",
-        )
-
-    // The multi-selection toolbar's overflow button. Espresso's openActionBarOverflowOrOptionsMenu, which the
-    // legacy robot uses, finds no matching view here; going through a selector also means a failure produces
-    // a screen dump instead of a bare NoMatchingViewException.
     val MULTI_SELECT_OVERFLOW_BUTTON =
         Selector(
-            strategy = SelectorStrategy.UIAUTOMATOR_WITH_DESCRIPTION_CONTAINS,
-            value = getStringResource(R.string.content_description_menu),
+            strategy = SelectorStrategy.COMPOSE_BY_TAG,
+            value = LibraryTestTag.OVERFLOW_MENU_BUTTON,
             description = "Multi-select toolbar overflow button",
         )
 
@@ -76,8 +63,8 @@ object HistorySearchGroupSelectors : SelectorContainer {
     // delete crosses do not have — they carry "Delete" as a content description only.
     val MULTI_SELECT_DELETE_MENU_ITEM =
         Selector(
-            strategy = SelectorStrategy.UIAUTOMATOR_WITH_TEXT,
-            value = getStringResource(R.string.history_delete_item),
+            strategy = SelectorStrategy.COMPOSE_BY_TEXT,
+            value = getStringResource(R.string.bookmark_menu_delete_button),
             description = "Multi-select overflow Delete menu item",
         )
 }

@@ -5,20 +5,16 @@
 package org.mozilla.fenix.ui
 
 import androidx.compose.ui.test.junit4.v2.AndroidComposeTestRule as AndroidComposeTestRuleV2
-import androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.filters.SdkSuppress
 import org.junit.Rule
 import org.junit.Test
-import org.mozilla.fenix.R
 import org.mozilla.fenix.customannotations.Converted
 import org.mozilla.fenix.customannotations.Critical
 import org.mozilla.fenix.customannotations.SkipLeaks
-import org.mozilla.fenix.helpers.AppAndSystemHelper.registerAndCleanupIdlingResources
 import org.mozilla.fenix.helpers.FenixTestRule
 import org.mozilla.fenix.helpers.HomeActivityIntentTestRule
 import org.mozilla.fenix.helpers.MockBrowserDataHelper.createHistoryItem
-import org.mozilla.fenix.helpers.RecyclerViewIdlingResource
 import org.mozilla.fenix.helpers.TestAssetHelper.getGenericAsset
 import org.mozilla.fenix.helpers.TestAssetHelper.htmlControlsFormAsset
 import org.mozilla.fenix.helpers.TestHelper.exitMenu
@@ -77,12 +73,7 @@ class HistoryTest {
             .openThreeDotMenu {}
             .clickHistoryButton {
                 verifyHistoryListExists()
-                registerAndCleanupIdlingResources(
-                    RecyclerViewIdlingResource(
-                        composeTestRule.activity.findViewById(R.id.history_list),
-                        1,
-                    )
-                ) {}
+                verifyHistoryItemExists(true, firstWebPage.url.toString())
                 clickDeleteHistoryButton(firstWebPage.url.toString())
                 verifyEmptyHistoryView()
             }
@@ -98,11 +89,7 @@ class HistoryTest {
             .openThreeDotMenu {}
             .clickHistoryButton {
                 verifyHistoryListExists()
-                registerAndCleanupIdlingResources(
-                    RecyclerViewIdlingResource(composeTestRule.activity.findViewById(R.id.history_list), 1)
-                ) {
-                    longTapSelectItem(firstWebPage.url)
-                }
+                longTapSelectItem(composeTestRule, firstWebPage.url)
             }
 
         multipleSelectionToolbar(composeTestRule) {
@@ -133,12 +120,8 @@ class HistoryTest {
             .openThreeDotMenu {}
             .clickHistoryButton {
                 verifyHistoryListExists()
-                registerAndCleanupIdlingResources(
-                    RecyclerViewIdlingResource(composeTestRule.activity.findViewById(R.id.history_list), 1)
-                ) {
-                    longTapSelectItem(firstWebPage.url)
-                    openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
-                }
+                longTapSelectItem(composeTestRule, firstWebPage.url)
+                clickMultiSelectionOverflowMenuButton()
             }
 
         multipleSelectionToolbar(composeTestRule) {}
@@ -161,12 +144,8 @@ class HistoryTest {
             .openThreeDotMenu {}
             .clickHistoryButton {
                 verifyHistoryListExists()
-                registerAndCleanupIdlingResources(
-                    RecyclerViewIdlingResource(composeTestRule.activity.findViewById(R.id.history_list), 1)
-                ) {
-                    longTapSelectItem(firstWebPage.url)
-                    openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
-                }
+                longTapSelectItem(composeTestRule, firstWebPage.url)
+                clickMultiSelectionOverflowMenuButton()
             }
 
         multipleSelectionToolbar(composeTestRule) {}
@@ -189,15 +168,11 @@ class HistoryTest {
             .openThreeDotMenu {}
             .clickHistoryButton {
                 verifyHistoryListExists()
-                registerAndCleanupIdlingResources(
-                    RecyclerViewIdlingResource(composeTestRule.activity.findViewById(R.id.history_list), 2)
-                ) {
-                    verifyHistoryItemExists(true, firstWebPage.url.toString())
-                    verifyHistoryItemExists(true, secondWebPage.url.toString())
-                    longTapSelectItem(firstWebPage.url)
-                    longTapSelectItem(secondWebPage.url)
-                    openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
-                }
+                verifyHistoryItemExists(true, firstWebPage.url.toString())
+                verifyHistoryItemExists(true, secondWebPage.url.toString())
+                longTapSelectItem(composeTestRule, firstWebPage.url)
+                longTapSelectItem(composeTestRule, secondWebPage.url)
+                clickMultiSelectionOverflowMenuButton()
             }
 
         multipleSelectionToolbar(composeTestRule) {
@@ -221,11 +196,7 @@ class HistoryTest {
             .openThreeDotMenu {}
             .clickHistoryButton {
                 verifyHistoryListExists()
-                registerAndCleanupIdlingResources(
-                    RecyclerViewIdlingResource(composeTestRule.activity.findViewById(R.id.history_list), 1)
-                ) {
-                    longTapSelectItem(firstWebPage.url)
-                }
+                longTapSelectItem(composeTestRule, firstWebPage.url)
             }
 
         multipleSelectionToolbar(composeTestRule) {
@@ -350,7 +321,7 @@ class HistoryTest {
                 typeSearch("generic")
                 verifySuggestionsAreNotDisplayed(firstWebPage.url.toString())
                 verifySuggestionsAreNotDisplayed(secondWebPage.url.toString())
-                verifySponsoredSuggestionsResults(thirdWebPage.url.toString(), searchTerm = "generic")
+                verifySearchSuggestionsAreDisplayed(thirdWebPage.url.toString())
                 pressBack()
             }
         mDevice.waitForIdle()

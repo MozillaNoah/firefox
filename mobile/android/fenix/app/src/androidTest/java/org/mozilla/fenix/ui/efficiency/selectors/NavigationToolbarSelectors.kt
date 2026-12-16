@@ -4,6 +4,7 @@
 
 package org.mozilla.fenix.ui.efficiency.selectors
 
+import org.mozilla.fenix.library.LibraryTestTag
 import org.mozilla.fenix.ui.efficiency.helpers.PageReadinessProfiles
 import org.mozilla.fenix.ui.efficiency.helpers.Selector
 import org.mozilla.fenix.ui.efficiency.helpers.SelectorGroup
@@ -18,6 +19,21 @@ internal fun navigationToolbarTitle(
         strategy = SelectorStrategy.ESPRESSO_BY_ID_WITH_DESCENDANT_TEXT,
         value = "navigationToolbar",
         secondaryValue = title,
+        description = description,
+        groups = groups,
+        readiness = PageReadinessProfiles.IDENTITY_ANCHOR,
+    )
+
+/** The title of the Compose top bar drawn by the library screens (History, search group, Recently closed tabs). */
+internal fun libraryTopBarTitle(
+    title: String,
+    description: String,
+    groups: Set<SelectorGroup> = emptySet(),
+) =
+    Selector(
+        strategy = SelectorStrategy.COMPOSE_BY_TEXT_UNDER_TAG,
+        value = title,
+        secondaryValue = LibraryTestTag.TOP_BAR,
         description = description,
         groups = groups,
         readiness = PageReadinessProfiles.IDENTITY_ANCHOR,

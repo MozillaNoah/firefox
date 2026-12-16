@@ -14,14 +14,10 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.performClick
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.longClick
 import androidx.test.espresso.intent.Intents
 import androidx.test.espresso.matcher.ViewMatchers.hasSibling
 import androidx.test.espresso.matcher.ViewMatchers.withChild
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withParent
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.By.res
@@ -32,9 +28,9 @@ import androidx.test.uiautomator.UiObjectNotFoundException
 import androidx.test.uiautomator.UiScrollable
 import androidx.test.uiautomator.UiSelector
 import androidx.test.uiautomator.Until
+import java.util.regex.Pattern
 import kotlin.test.assertNotNull
 import mozilla.components.support.ktx.android.content.appName
-import org.hamcrest.CoreMatchers.allOf
 import org.hamcrest.Matcher
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -51,6 +47,8 @@ import org.mozilla.fenix.helpers.TestAssetHelper.waitingTimeLong
 import org.mozilla.fenix.helpers.TestAssetHelper.waitingTimeShort
 import org.mozilla.fenix.helpers.TestAssetHelper.waitingTimeVeryShort
 import org.mozilla.fenix.helpers.ext.waitNotNull
+import org.mozilla.fenix.library.LibraryTestTag
+import org.mozilla.fenix.ui.robots.selectLibrarySiteItem
 
 object TestHelper {
 
@@ -87,20 +85,10 @@ object TestHelper {
         }
     }
 
-    fun longTapSelectItem(url: Uri) {
-        mDevice.waitNotNull(
-            Until.findObject(By.text(url.toString())),
-            waitingTime,
-        )
-        Log.i(TAG, "longTapSelectItem: Trying to long click item with $url")
-        onView(
-                allOf(
-                    withId(R.id.url),
-                    withText(url.toString()),
-                )
-            )
-            .perform(longClick())
-        Log.i(TAG, "longTapSelectItem: Long clicked item with $url")
+    fun longTapSelectItem(composeTestRule: ComposeTestRule, url: Uri) {
+        Log.i(TAG, "longTapSelectItem: Trying to select item with $url")
+        composeTestRule.selectLibrarySiteItem(url.toString())
+        Log.i(TAG, "longTapSelectItem: Selected item with $url")
     }
 
     fun restartApp(activity: HomeActivityIntentTestRule) {
@@ -205,8 +193,8 @@ object TestHelper {
 
     // exit from Menus to home screen or browser
     fun exitMenu() {
-        val menuToolbar = mDevice.findObject(UiSelector().resourceId("$packageName:id/navigationToolbar"))
-        while (menuToolbar.waitForExists(waitingTimeShort)) {
+        val menuToolbar = res(Pattern.compile("$packageName:id/navigationToolbar|${LibraryTestTag.TOP_BAR}"))
+        while (mDevice.wait(Until.hasObject(menuToolbar), waitingTimeShort) == true) {
             Log.i(TAG, "exitMenu: Trying to press the device back button to return to the app home/browser view")
             mDevice.pressBack()
             Log.i(TAG, "exitMenu: Pressed the device back button to return to the app home/browser view")

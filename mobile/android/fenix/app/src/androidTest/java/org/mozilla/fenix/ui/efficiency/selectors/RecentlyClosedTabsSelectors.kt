@@ -6,6 +6,8 @@ package org.mozilla.fenix.ui.efficiency.selectors
 
 import org.mozilla.fenix.R
 import org.mozilla.fenix.helpers.DataGenerationHelper.getStringResource
+import org.mozilla.fenix.library.LibraryTestTag
+import org.mozilla.fenix.library.recentlyclosed.RecentlyClosedTabsTestTag
 import org.mozilla.fenix.ui.efficiency.helpers.Selector
 import org.mozilla.fenix.ui.efficiency.helpers.SelectorContainer
 import org.mozilla.fenix.ui.efficiency.helpers.SelectorGroup
@@ -19,7 +21,7 @@ object RecentlyClosedTabsSelectors : SelectorContainer {
     // Toolbar title is present whether the list is empty or populated, so it (not the empty-state view)
     // is the reliable page-arrival signal for navigateToPage().
     val MENU_TITLE =
-        navigationToolbarTitle(
+        libraryTopBarTitle(
             title = getStringResource(R.string.library_recently_closed_tabs),
             description = "Recently closed tabs toolbar title",
         )
@@ -28,8 +30,8 @@ object RecentlyClosedTabsSelectors : SelectorContainer {
     // is reachable/assertable in the populated state too.
     val EMPTY_RECENTLY_CLOSED_TABS_LIST =
         Selector(
-            strategy = SelectorStrategy.ESPRESSO_BY_ID,
-            value = "recently_closed_empty_view",
+            strategy = SelectorStrategy.COMPOSE_BY_TAG,
+            value = RecentlyClosedTabsTestTag.EMPTY_VIEW,
             description = "Empty recently closed tabs view",
             groups = setOf(Group.EMPTY_RECENTLY_CLOSED_TABS_LIST),
         )
@@ -37,38 +39,40 @@ object RecentlyClosedTabsSelectors : SelectorContainer {
     @Suppress("FunctionName")
     fun RECENTLY_CLOSED_ITEM(title: String = "") =
         Selector(
-            strategy = SelectorStrategy.UIAUTOMATOR_WITH_RES_ID_AND_TEXT,
-            value = "title",
-            secondaryValue = title,
+            strategy = SelectorStrategy.COMPOSE_BY_TEXT_UNDER_TAG,
+            value = title,
+            secondaryValue = RecentlyClosedTabsTestTag.LIST,
             description = "Recently closed tab item with title: $title",
         )
 
     @Suppress("FunctionName")
     fun RECENTLY_CLOSED_ITEM_URL(url: String = "") =
         Selector(
-            strategy = SelectorStrategy.UIAUTOMATOR_WITH_TEXT_CONTAINS,
+            strategy = SelectorStrategy.COMPOSE_BY_TEXT_SUBSTRING,
             value = url,
             description = "Recently closed tab item with url: $url",
         )
 
     val ITEM_DELETE_BUTTON =
         Selector(
-            strategy = SelectorStrategy.UIAUTOMATOR_WITH_RES_ID,
-            value = "overflow_menu",
+            strategy = SelectorStrategy.COMPOSE_BY_CONTENT_DESCRIPTION_UNDER_TAG,
+            value = getStringResource(R.string.history_delete_item),
+            secondaryValue = RecentlyClosedTabsTestTag.LIST,
             description = "Recently closed tab item delete button",
         )
 
     val SHOW_FULL_HISTORY_BUTTON =
         Selector(
-            strategy = SelectorStrategy.UIAUTOMATOR_WITH_TEXT,
-            value = getStringResource(R.string.recently_closed_show_full_history),
+            strategy = SelectorStrategy.COMPOSE_BY_TAG,
+            value = RecentlyClosedTabsTestTag.SHOW_FULL_HISTORY,
             description = "Recently closed tab item show full history button",
         )
 
     val NAVIGATE_UP_BUTTON =
         Selector(
-            strategy = SelectorStrategy.ESPRESSO_BY_CONTENT_DESC,
-            value = "Navigate up",
+            strategy = SelectorStrategy.COMPOSE_BY_CONTENT_DESCRIPTION_UNDER_TAG,
+            value = getStringResource(R.string.action_bar_up_description),
+            secondaryValue = LibraryTestTag.TOP_BAR,
             description = "Recently closed tabs navigate up toolbar button",
         )
 }

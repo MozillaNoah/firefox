@@ -4,8 +4,17 @@
 
 package org.mozilla.fenix.ui.efficiency.pageObjects
 
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.performClick
+import org.mozilla.fenix.R
+import org.mozilla.fenix.helpers.DataGenerationHelper.getStringResource
 import org.mozilla.fenix.helpers.HomeActivityIntentTestRule
+import org.mozilla.fenix.helpers.TestAssetHelper.waitingTime
+import org.mozilla.fenix.library.LibraryTestTag
 import org.mozilla.fenix.ui.efficiency.helpers.BasePage
 import org.mozilla.fenix.ui.efficiency.selectors.BrowserPageSelectors
 import org.mozilla.fenix.ui.efficiency.selectors.HistorySearchGroupSelectors
@@ -27,29 +36,32 @@ class HistorySearchGroupPage(composeRule: AndroidComposeTestRule<HomeActivityInt
     /** Assert the group screen for [searchTerm] is open, and that its items have rendered. */
     fun verifyGroupIsOpen(searchTerm: String): HistorySearchGroupPage {
         mozVerify(HistorySearchGroupSelectors.TOOLBAR_TITLE(searchTerm))
-        mozVerify(HistorySearchGroupSelectors.ITEM_URL)
+        mozVerify(HistorySearchGroupSelectors.ITEM)
         return this
     }
 
     /**
-     * Delete the item for [url] with the delete cross on its own row.
+     * Delete the item for [url] with the delete cross on its own row. Every row has a cross with the same content
+     * description, so the row is identified by its URL text; no selector strategy expresses that, hence the direct
+     * Compose lookup.
      *
      * The deletion only commits once the undo snackbar has gone, so this waits it out rather than dismissing it —
      * without that wait a following assertion can observe the item as still present, or the next deletion can race the
      * first.
      */
     fun deleteItemWithRowButton(url: String): HistorySearchGroupPage {
-        mozClick(HistorySearchGroupSelectors.ITEM_DELETE_BUTTON(url))
+        val rowDeleteButton =
+            hasContentDescription(getStringResource(R.string.history_delete_item)) and
+                hasAnyAncestor(hasTestTag(LibraryTestTag.SITE_ITEM) and hasText(url))
+        composeRule.waitUntil(waitingTime) {
+            composeRule.onAllNodes(rowDeleteButton).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNode(rowDeleteButton).performClick()
         mozWaitUntilAbsent(BrowserPageSelectors.SNACKBAR)
         return this
     }
 
-    /**
-     * Delete the item for [url] by long-pressing it into multi-selection mode and using the overflow menu.
-     *
-     * The legacy robot reaches the menu with Espresso's openActionBarOverflowOrOptionsMenu, which finds no matching
-     * view on this screen; the overflow button is addressed by selector instead.
-     */
+    /** Delete the item for [url] by long-pressing it into multi-selection mode and using the overflow menu. */
     fun deleteItemWithMultiSelectOverflow(url: String): HistorySearchGroupPage {
         mozLongClick(HistorySearchGroupSelectors.ITEM_WITH_URL(url))
         mozVerify(HistorySearchGroupSelectors.MULTI_SELECT_OVERFLOW_BUTTON)
@@ -61,7 +73,7 @@ class HistorySearchGroupPage(composeRule: AndroidComposeTestRule<HomeActivityInt
 
     /** Back out of the group screen to the homepage, mirroring the legacy exitMenu. */
     fun exitToHomepage(): HistorySearchGroupPage {
-        mozPressBackUntilGone(HistorySearchGroupSelectors.NAVIGATION_TOOLBAR)
+        mozPressBackUntilGone(HistorySearchGroupSelectors.TOP_BAR)
         return this
     }
 }

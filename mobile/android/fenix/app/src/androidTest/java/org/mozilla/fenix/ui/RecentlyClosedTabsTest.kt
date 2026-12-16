@@ -5,7 +5,6 @@
 package org.mozilla.fenix.ui
 
 import androidx.compose.ui.test.junit4.v2.AndroidComposeTestRule as AndroidComposeTestRuleV2
-import androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu
 import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
@@ -54,9 +53,9 @@ class RecentlyClosedTabsTest {
             .clickHistoryButton {}
             .openRecentlyClosedTabs {
                 waitForListToExist()
-                longTapSelectItem(firstPage.url)
-                longTapSelectItem(secondPage.url)
-                openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
+                longTapSelectItem(composeTestRule, firstPage.url)
+                longTapSelectItem(composeTestRule, secondPage.url)
+                clickMultiSelectionOverflowMenuButton()
             }
             .clickOpenInNewTab(composeTestRule) {
                 // URL verification to be removed once https://bugzilla.mozilla.org/show_bug.cgi?id=1839179 is fixed.
@@ -95,9 +94,9 @@ class RecentlyClosedTabsTest {
             .clickHistoryButton {}
             .openRecentlyClosedTabs {
                 waitForListToExist()
-                longTapSelectItem(firstPage.url)
-                longTapSelectItem(secondPage.url)
-                openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
+                longTapSelectItem(composeTestRule, firstPage.url)
+                longTapSelectItem(composeTestRule, secondPage.url)
+                clickMultiSelectionOverflowMenuButton()
             }
             .clickOpenInPrivateTab(composeTestRule) {
                 // URL verification to be removed once https://bugzilla.mozilla.org/show_bug.cgi?id=1839179 is fixed.
@@ -137,8 +136,8 @@ class RecentlyClosedTabsTest {
             .clickHistoryButton {}
             .openRecentlyClosedTabs {
                 waitForListToExist()
-                longTapSelectItem(firstPage.url)
-                longTapSelectItem(secondPage.url)
+                longTapSelectItem(composeTestRule, firstPage.url)
+                longTapSelectItem(composeTestRule, secondPage.url)
             }
             .clickShare {
                 verifyShareTabsOverlay(firstPage.title, secondPage.title)

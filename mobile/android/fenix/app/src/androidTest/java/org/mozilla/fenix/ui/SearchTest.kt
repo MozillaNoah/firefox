@@ -9,7 +9,6 @@ import android.hardware.camera2.CameraManager
 import androidx.compose.ui.test.junit4.v2.AndroidComposeTestRule as AndroidComposeTestRuleV2
 import androidx.core.net.toUri
 import androidx.test.espresso.Espresso
-import androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu
 import androidx.test.filters.SdkSuppress
 import java.util.Locale
 import mozilla.components.feature.sitepermissions.SitePermissionsRules
@@ -540,9 +539,9 @@ class SearchTest {
             }
             .goToHomescreen {}
             .openRecentlyVisitedSearchGroupHistoryList(queryString) {
-                longTapSelectItem(firstPageUrl)
-                longTapSelectItem(secondPageUrl)
-                openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
+                longTapSelectItem(composeTestRule, firstPageUrl)
+                longTapSelectItem(composeTestRule, secondPageUrl)
+                clickMultiSelectionOverflowMenuButton()
             }
         multipleSelectionToolbar(composeTestRule) {}
             .clickOpenNewTab {
@@ -551,9 +550,9 @@ class SearchTest {
             .openThreeDotMenu {}
             .closeAllTabs {}
             .openRecentlyVisitedSearchGroupHistoryList(queryString) {
-                longTapSelectItem(firstPageUrl)
-                longTapSelectItem(secondPageUrl)
-                openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
+                longTapSelectItem(composeTestRule, firstPageUrl)
+                longTapSelectItem(composeTestRule, secondPageUrl)
+                clickMultiSelectionOverflowMenuButton()
                 multipleSelectionToolbar(composeTestRule) {}
                     .clickOpenPrivateTab {
                         verifyPrivateBrowsingButtonIsSelected()
@@ -594,7 +593,7 @@ class SearchTest {
                 )
             }
             .openRecentlyVisitedSearchGroupHistoryList(queryString) {
-                longTapSelectItem(firstPageUrl)
+                longTapSelectItem(composeTestRule, firstPageUrl)
             }
 
         multipleSelectionToolbar(composeTestRule) {
