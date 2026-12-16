@@ -4,16 +4,12 @@
 
 package org.mozilla.fenix.library
 
-import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
-import com.google.android.material.R as materialR
-import mozilla.components.support.ktx.android.content.getColorFromAttr
 import org.mozilla.fenix.HomeActivity
 import org.mozilla.fenix.R
 import org.mozilla.fenix.browser.browsingmode.BrowsingMode
 import org.mozilla.fenix.ext.components
-import org.mozilla.fenix.ext.setToolbarColors
 
 abstract class LibraryPageFragment<T> : Fragment() {
 
@@ -33,18 +29,5 @@ abstract class LibraryPageFragment<T> : Fragment() {
         }
 
         (activity as HomeActivity).browsingModeManager.mode = BrowsingMode.fromBoolean(private)
-    }
-
-    override fun onDetach() {
-        super.onDetach()
-        context?.let {
-            activity?.title = getString(R.string.app_name)
-            activity
-                ?.findViewById<Toolbar>(R.id.navigationToolbar)
-                ?.setToolbarColors(
-                    it.getColorFromAttr(materialR.attr.colorOnSurface),
-                    it.getColorFromAttr(materialR.attr.colorSurface),
-                )
-        }
     }
 }
