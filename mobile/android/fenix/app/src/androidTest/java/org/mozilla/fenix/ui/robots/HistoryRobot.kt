@@ -189,7 +189,10 @@ class HistoryRobot(private val composeTestRule: ComposeTestRule) {
 
     fun clickDeleteSearchGroupButton() {
         Log.i(TAG, "clickDeleteSearchGroupButton: Waiting for $waitingTime ms for delete search group button to exist")
-        composeTestRule.waitUntilAtLeastOneExists(hasTestTag(HistoryMetadataGroupTestTag.DELETE_ALL_BUTTON), waitingTime)
+        composeTestRule.waitUntilAtLeastOneExists(
+            hasTestTag(HistoryMetadataGroupTestTag.DELETE_ALL_BUTTON),
+            waitingTime,
+        )
         Log.i(TAG, "clickDeleteSearchGroupButton: Waited for $waitingTime ms for delete search group button to exist")
         Log.i(TAG, "clickDeleteSearchGroupButton: Trying to click delete search group button")
         composeTestRule.onNodeWithTag(HistoryMetadataGroupTestTag.DELETE_ALL_BUTTON).performClick()
@@ -198,7 +201,10 @@ class HistoryRobot(private val composeTestRule: ComposeTestRule) {
 
     fun confirmDeleteSearchGroup() {
         Log.i(TAG, "confirmDeleteSearchGroup: Waiting for $waitingTime ms for the delete search group dialog to exist")
-        composeTestRule.waitUntilAtLeastOneExists(hasTestTag(HistoryMetadataGroupTestTag.DELETE_ALL_DIALOG), waitingTime)
+        composeTestRule.waitUntilAtLeastOneExists(
+            hasTestTag(HistoryMetadataGroupTestTag.DELETE_ALL_DIALOG),
+            waitingTime,
+        )
         Log.i(TAG, "confirmDeleteSearchGroup: Waited for $waitingTime ms for the delete search group dialog to exist")
         Log.i(TAG, "confirmDeleteSearchGroup: Trying to click \"Delete\" dialog button")
         composeTestRule
@@ -227,8 +233,7 @@ class HistoryRobot(private val composeTestRule: ComposeTestRule) {
 
     fun verifySearchGroupDisplayed(shouldBeDisplayed: Boolean, searchTerm: String, groupSize: Int) {
         val searchGroup =
-            historyItem(searchTerm)
-                .and(hasText(getStringResource(R.string.history_search_group_sites_1, groupSize)))
+            historyItem(searchTerm).and(hasText(getStringResource(R.string.history_search_group_sites_1, groupSize)))
         Log.i(TAG, "verifySearchGroupDisplayed: Waiting for $waitingTime ms for the history list to exist")
         composeTestRule.waitUntilAtLeastOneExists(hasTestTag(HistoryTestTag.HISTORY_LIST), waitingTime)
         Log.i(TAG, "verifySearchGroupDisplayed: Waited for $waitingTime ms for the history list to exist")
@@ -317,8 +322,8 @@ class HistoryRobot(private val composeTestRule: ComposeTestRule) {
             composeTestRule.recentlyClosedTabsButton().performClick()
             Log.i(TAG, "openRecentlyClosedTabs: Clicked \"Recently closed tabs\" button")
 
-            RecentlyClosedTabsRobot().interact()
-            return RecentlyClosedTabsRobot.Transition()
+            RecentlyClosedTabsRobot(composeTestRule).interact()
+            return RecentlyClosedTabsRobot.Transition(composeTestRule)
         }
 
         fun clickSearchButton(interact: SearchRobot.() -> Unit): SearchRobot.Transition {

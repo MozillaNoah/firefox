@@ -5,7 +5,6 @@
 package org.mozilla.fenix.ui
 
 import androidx.compose.ui.test.junit4.v2.AndroidComposeTestRule as AndroidComposeTestRuleV2
-import androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu
 import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
@@ -13,11 +12,11 @@ import org.mozilla.fenix.customannotations.SkipLeaks
 import org.mozilla.fenix.helpers.FenixTestRule
 import org.mozilla.fenix.helpers.HomeActivityIntentTestRule
 import org.mozilla.fenix.helpers.TestAssetHelper.getGenericAsset
-import org.mozilla.fenix.helpers.TestHelper.longTapSelectItem
 import org.mozilla.fenix.helpers.perf.DetectMemoryLeaksRule
-import org.mozilla.fenix.ui.robots.browserScreen
 import org.mozilla.fenix.ui.robots.homeScreen
+import org.mozilla.fenix.ui.robots.multipleSelectionToolbar
 import org.mozilla.fenix.ui.robots.navigationToolbar
+import org.mozilla.fenix.ui.robots.shareOverlay
 
 /** Tests for verifying basic functionality of recently closed tabs history */
 class RecentlyClosedTabsTest {
@@ -54,20 +53,20 @@ class RecentlyClosedTabsTest {
             .clickHistoryButton {}
             .openRecentlyClosedTabs {
                 waitForListToExist()
-                longTapSelectItem(firstPage.url)
-                longTapSelectItem(secondPage.url)
-                openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
+                longClickRecentlyClosedItem(firstPage.url)
+                longClickRecentlyClosedItem(secondPage.url)
+                verifyRecentlyClosedItemSelected(firstPage.url)
+                verifyRecentlyClosedItemSelected(secondPage.url)
             }
-            .clickOpenInNewTab(composeTestRule) {
-                // URL verification to be removed once https://bugzilla.mozilla.org/show_bug.cgi?id=1839179 is fixed.
-                browserScreen(composeTestRule) {
-                        verifyPageContent(secondPage.content)
-                        verifyUrl(secondPage.url.toString())
-                    }
-                    .openTabDrawer(composeTestRule) {
-                        verifyNormalBrowsingButtonIsSelected(true)
-                        verifyExistingOpenTabs(firstPage.title, secondPage.title)
-                    }
+
+        multipleSelectionToolbar(composeTestRule) {
+                verifyMultiSelectionCounter(2, composeTestRule)
+                clickSelectionMenuButton()
+            }
+            .clickSelectionOpenInNewTab {
+                verifyNormalBrowsingButtonIsSelected(true)
+                verifyNormalTabsList()
+                verifyExistingOpenTabs(firstPage.title, secondPage.title)
             }
     }
 
@@ -95,20 +94,18 @@ class RecentlyClosedTabsTest {
             .clickHistoryButton {}
             .openRecentlyClosedTabs {
                 waitForListToExist()
-                longTapSelectItem(firstPage.url)
-                longTapSelectItem(secondPage.url)
-                openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
+                longClickRecentlyClosedItem(firstPage.url)
+                longClickRecentlyClosedItem(secondPage.url)
             }
-            .clickOpenInPrivateTab(composeTestRule) {
-                // URL verification to be removed once https://bugzilla.mozilla.org/show_bug.cgi?id=1839179 is fixed.
-                browserScreen(composeTestRule) {
-                        verifyPageContent(secondPage.content)
-                        verifyUrl(secondPage.url.toString())
-                    }
-                    .openTabDrawer(composeTestRule) {
-                        verifyPrivateBrowsingButtonIsSelected(true)
-                        verifyExistingOpenTabs(firstPage.title, secondPage.title)
-                    }
+
+        multipleSelectionToolbar(composeTestRule) {
+                verifyMultiSelectionCounter(2, composeTestRule)
+                clickSelectionMenuButton()
+            }
+            .clickSelectionOpenInPrivateTab {
+                verifyPrivateBrowsingButtonIsSelected(true)
+                verifyPrivateTabsList()
+                verifyExistingOpenTabs(firstPage.title, secondPage.title)
             }
     }
 
@@ -137,13 +134,19 @@ class RecentlyClosedTabsTest {
             .clickHistoryButton {}
             .openRecentlyClosedTabs {
                 waitForListToExist()
-                longTapSelectItem(firstPage.url)
-                longTapSelectItem(secondPage.url)
+                longClickRecentlyClosedItem(firstPage.url)
+                longClickRecentlyClosedItem(secondPage.url)
             }
-            .clickShare {
-                verifyShareTabsOverlay(firstPage.title, secondPage.title)
-                verifySharingWithSelectedApp(sharingApp, urlString, "${firstPage.title}, ${secondPage.title}")
-            }
+
+        multipleSelectionToolbar(composeTestRule) {
+            verifyMultiSelectionCounter(2, composeTestRule)
+            clickSelectionShareButton()
+        }
+
+        shareOverlay {
+            verifyShareTabsOverlay(firstPage.title, secondPage.title)
+            verifySharingWithSelectedApp(sharingApp, urlString, "${firstPage.title}, ${secondPage.title}")
+        }
     }
 
     // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/1065438

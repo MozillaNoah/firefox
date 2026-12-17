@@ -18,30 +18,25 @@ import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withChild
-import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withParent
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
-import org.hamcrest.Matchers.allOf
 import org.mozilla.fenix.R
 import org.mozilla.fenix.helpers.Constants.TAG
 import org.mozilla.fenix.helpers.DataGenerationHelper.getStringResource
 import org.mozilla.fenix.helpers.TestAssetHelper.waitingTime
 import org.mozilla.fenix.helpers.TestHelper.mDevice
-import org.mozilla.fenix.helpers.click
 import org.mozilla.fenix.helpers.ext.waitNotNull
 import org.mozilla.fenix.library.history.ui.HistoryTestTag
 import org.mozilla.fenix.library.ui.LibraryTopAppBarTestTag
 import org.mozilla.fenix.tabstray.TabsTrayTestTag
 
 /*
- * Implementation of Robot Pattern for the multiple selection toolbar of History and Bookmarks menus.
+ * Implementation of Robot Pattern for the multiple selection toolbar of the History, Recently closed tabs and
+ * Bookmarks menus.
  *
- * The `Selection*` functions target the Compose library selection toolbar used by History and the history search group
- * screens, the others target the Android views toolbar still used by the Recently closed tabs screen.
+ * The `Selection*` functions target the Compose library selection toolbar used by History, the history search group
+ * and Recently closed tabs screens, the others target the Bookmarks selection toolbar and the share overlay.
  */
 class LibrarySubMenusMultipleSelectionToolbarRobot(private val composeTestRule: ComposeTestRule) {
 
@@ -92,57 +87,6 @@ class LibrarySubMenusMultipleSelectionToolbarRobot(private val composeTestRule: 
         Log.i(TAG, "clickSelectionDeleteButton: Clicked the multi-selection delete button")
     }
 
-    fun verifyMultiSelectionCheckmark() {
-        Log.i(TAG, "verifyMultiSelectionCheckmark: Trying to verify that the multi-selection checkmark is displayed")
-        onView(withId(R.id.checkmark)).check(matches(isDisplayed()))
-        Log.i(TAG, "verifyMultiSelectionCheckmark: Verified that the multi-selection checkmark is displayed")
-    }
-
-    fun verifyMultiSelectionCheckmark(url: Uri) {
-        Log.i(
-            TAG,
-            "verifyMultiSelectionCheckmark: Trying to verify that the multi-selection checkmark for item with url: $url is displayed",
-        )
-        onView(
-                allOf(
-                    withId(R.id.checkmark),
-                    withParent(
-                        withParent(
-                            withChild(
-                                allOf(
-                                    withId(R.id.url),
-                                    withText(url.toString()),
-                                )
-                            )
-                        )
-                    ),
-                    // This is used as part of the `multiSelectionToolbarItemsTest` test. Somehow, in the view
-                    // hierarchy,
-                    // the match above is finding two checkmark views - one visible, one hidden, which is throwing off
-                    // the matcher. This 'isDisplayed' check is a hacky workaround for this, we're explicitly ignoring
-                    // the hidden one. Why are there two to begin with, though?
-                    isDisplayed(),
-                )
-            )
-            .check(matches(isDisplayed()))
-        Log.i(
-            TAG,
-            "verifyMultiSelectionCheckmark: Verified that the multi-selection checkmark for item with url: $url is displayed",
-        )
-    }
-
-    fun verifyMultiSelectionCounter(counterNumber: Int) {
-        Log.i(
-            TAG,
-            "verifyMultiSelectionCounter: Trying to verify that the multi-selection toolbar containing: \"$counterNumber selected\" is displayed",
-        )
-        onView(withText("$counterNumber selected")).check(matches(isDisplayed()))
-        Log.i(
-            TAG,
-            "verifyMultiSelectionCounter: Verified that the multi-selection toolbar containing: \"$counterNumber selected\" is displayed",
-        )
-    }
-
     fun verifyMultiSelectionCounter(counterNumber: Int, composeTestRule: ComposeTestRule) {
         Log.i(
             TAG,
@@ -153,15 +97,6 @@ class LibrarySubMenusMultipleSelectionToolbarRobot(private val composeTestRule: 
             TAG,
             "verifyMultiSelectionCounter: Verified that the multi-selection toolbar containing: \"$counterNumber selected\" is displayed",
         )
-    }
-
-    fun verifyShareHistoryButton() {
-        Log.i(
-            TAG,
-            "verifyShareHistoryButton: Trying to verify that the multi-selection share history button is displayed",
-        )
-        shareHistoryButton().check(matches(isDisplayed()))
-        Log.i(TAG, "verifyShareHistoryButton: Verified that the multi-selection share history button is displayed")
     }
 
     fun verifyShareOverlay() {
@@ -186,18 +121,6 @@ class LibrarySubMenusMultipleSelectionToolbarRobot(private val composeTestRule: 
         Log.i(TAG, "verifyShareTabUrl: Trying to verify that the shared tab url is displayed")
         onView(withId(R.id.share_tab_url)).check(matches(isDisplayed()))
         Log.i(TAG, "verifyShareTabUrl: Verified that the shared tab url is displayed")
-    }
-
-    fun verifyCloseToolbarButton() {
-        Log.i(TAG, "verifyCloseToolbarButton: Trying to verify that the navigate up toolbar button is displayed")
-        closeToolbarButton().check(matches(isDisplayed()))
-        Log.i(TAG, "verifyCloseToolbarButton: Verified that the navigate up toolbar button is displayed")
-    }
-
-    fun clickMultiSelectionDelete() {
-        Log.i(TAG, "clickMultiSelectionDelete: Trying to click the multi-selection delete button")
-        deleteButton().click()
-        Log.i(TAG, "clickMultiSelectionDelete: Clicked the multi-selection delete button")
     }
 
     fun clickMultiSelectDeleteButton(composeTestRule: ComposeTestRule) {
@@ -276,14 +199,8 @@ fun multipleSelectionToolbar(
     return LibrarySubMenusMultipleSelectionToolbarRobot.Transition(composeTestRule)
 }
 
-private fun closeToolbarButton() = onView(withContentDescription("Navigate up"))
-
-private fun shareHistoryButton() = onView(withId(R.id.share_history_multi_select))
-
 private fun redesignedBookmarksOpenInNewTabButton(composeTestRule: ComposeTestRule) =
     composeTestRule.onNodeWithText(getStringResource(R.string.bookmark_menu_open_in_new_tab_button))
 
 private fun redesignedBookmarksDeleteButton(composeTestRule: ComposeTestRule) =
     composeTestRule.onNodeWithText(getStringResource(R.string.bookmark_menu_delete_button))
-
-private fun deleteButton() = onView(withText("Delete"))
