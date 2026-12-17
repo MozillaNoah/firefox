@@ -9,7 +9,6 @@ import android.hardware.camera2.CameraManager
 import androidx.compose.ui.test.junit4.v2.AndroidComposeTestRule as AndroidComposeTestRuleV2
 import androidx.core.net.toUri
 import androidx.test.espresso.Espresso
-import androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu
 import androidx.test.filters.SdkSuppress
 import java.util.Locale
 import mozilla.components.feature.sitepermissions.SitePermissionsRules
@@ -42,7 +41,6 @@ import org.mozilla.fenix.helpers.TestAssetHelper.getGenericAsset
 import org.mozilla.fenix.helpers.TestHelper
 import org.mozilla.fenix.helpers.TestHelper.clickSnackbarButton
 import org.mozilla.fenix.helpers.TestHelper.exitMenu
-import org.mozilla.fenix.helpers.TestHelper.longTapSelectItem
 import org.mozilla.fenix.helpers.TestHelper.verifySnackBarText
 import org.mozilla.fenix.helpers.TestHelper.waitForAppWindowToBeUpdated
 import org.mozilla.fenix.helpers.perf.DetectMemoryLeaksRule
@@ -540,22 +538,25 @@ class SearchTest {
             }
             .goToHomescreen {}
             .openRecentlyVisitedSearchGroupHistoryList(queryString) {
-                longTapSelectItem(firstPageUrl)
-                longTapSelectItem(secondPageUrl)
-                openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
+                longClickSearchGroupItem(firstPageUrl)
+                longClickSearchGroupItem(secondPageUrl)
             }
-        multipleSelectionToolbar(composeTestRule) {}
-            .clickOpenNewTab {
+        multipleSelectionToolbar(composeTestRule) {
+                verifyMultiSelectionCounter(2, composeTestRule)
+                clickSelectionMenuButton()
+            }
+            .clickSelectionOpenInNewTab {
                 verifyNormalBrowsingButtonIsSelected()
             }
             .openThreeDotMenu {}
             .closeAllTabs {}
             .openRecentlyVisitedSearchGroupHistoryList(queryString) {
-                longTapSelectItem(firstPageUrl)
-                longTapSelectItem(secondPageUrl)
-                openActionBarOverflowOrOptionsMenu(composeTestRule.activity)
-                multipleSelectionToolbar(composeTestRule) {}
-                    .clickOpenPrivateTab {
+                longClickSearchGroupItem(firstPageUrl)
+                longClickSearchGroupItem(secondPageUrl)
+                multipleSelectionToolbar(composeTestRule) {
+                        clickSelectionMenuButton()
+                    }
+                    .clickSelectionOpenInPrivateTab {
                         verifyPrivateBrowsingButtonIsSelected()
                     }
             }
@@ -594,11 +595,11 @@ class SearchTest {
                 )
             }
             .openRecentlyVisitedSearchGroupHistoryList(queryString) {
-                longTapSelectItem(firstPageUrl)
+                longClickSearchGroupItem(firstPageUrl)
             }
 
         multipleSelectionToolbar(composeTestRule) {
-            clickShareHistoryButton()
+            clickSelectionShareButton()
             verifyShareOverlay()
             verifyShareTabFavicon()
             verifyShareTabTitle()

@@ -40,8 +40,8 @@ import org.mozilla.fenix.tabstray.TabsTrayTestTag
 /*
  * Implementation of Robot Pattern for the multiple selection toolbar of History and Bookmarks menus.
  *
- * The `Selection*` functions target the Compose library selection toolbar used by History, the others target the
- * Android views toolbar still used by the Recently closed tabs and history search group screens.
+ * The `Selection*` functions target the Compose library selection toolbar used by History and the history search group
+ * screens, the others target the Android views toolbar still used by the Recently closed tabs screen.
  */
 class LibrarySubMenusMultipleSelectionToolbarRobot(private val composeTestRule: ComposeTestRule) {
 
@@ -194,17 +194,6 @@ class LibrarySubMenusMultipleSelectionToolbarRobot(private val composeTestRule: 
         Log.i(TAG, "verifyCloseToolbarButton: Verified that the navigate up toolbar button is displayed")
     }
 
-    fun clickShareHistoryButton() {
-        Log.i(TAG, "clickShareHistoryButton: Trying to click the multi-selection share history button")
-        shareHistoryButton().click()
-        Log.i(TAG, "clickShareHistoryButton: Clicked the multi-selection share history button")
-
-        mDevice.waitNotNull(
-            Until.findObject(By.text("ALL ACTIONS")),
-            waitingTime,
-        )
-    }
-
     fun clickMultiSelectionDelete() {
         Log.i(TAG, "clickMultiSelectionDelete: Trying to click the multi-selection delete button")
         deleteButton().click()
@@ -233,18 +222,6 @@ class LibrarySubMenusMultipleSelectionToolbarRobot(private val composeTestRule: 
 
             HistoryRobot(composeTestRule).interact()
             return HistoryRobot.Transition(composeTestRule)
-        }
-
-        fun clickOpenNewTab(interact: TabDrawerRobot.() -> Unit): TabDrawerRobot.Transition {
-            Log.i(TAG, "clickOpenNewTab: Trying to click the multi-select \"Open in a new tab\" context menu button")
-            openInNewTabButton().click()
-            Log.i(TAG, "clickOpenNewTab: Clicked the multi-select \"Open in a new tab\" context menu button")
-            Log.i(TAG, "clickOpenNewTab: Trying to verify that the tabs tray exists")
-            composeTestRule.onNodeWithTag(TabsTrayTestTag.TABS_TRAY).assertExists()
-            Log.i(TAG, "clickOpenNewTab: Verified that the tabs tray exists")
-
-            TabDrawerRobot(composeTestRule).interact()
-            return TabDrawerRobot.Transition(composeTestRule)
         }
 
         fun clickSelectionOpenInNewTab(interact: TabDrawerRobot.() -> Unit): TabDrawerRobot.Transition {
@@ -288,18 +265,6 @@ class LibrarySubMenusMultipleSelectionToolbarRobot(private val composeTestRule: 
             TabDrawerRobot(composeTestRule).interact()
             return TabDrawerRobot.Transition(composeTestRule)
         }
-
-        fun clickOpenPrivateTab(interact: TabDrawerRobot.() -> Unit): TabDrawerRobot.Transition {
-            Log.i(
-                TAG,
-                "clickOpenPrivateTab: Trying to click the multi-select \"Open in a private tab\" context menu button",
-            )
-            openInPrivateTabButton().click()
-            Log.i(TAG, "clickOpenPrivateTab: Clicked the multi-select \"Open in a private tab\" context menu button")
-
-            TabDrawerRobot(composeTestRule).interact()
-            return TabDrawerRobot.Transition(composeTestRule)
-        }
     }
 }
 
@@ -315,12 +280,8 @@ private fun closeToolbarButton() = onView(withContentDescription("Navigate up"))
 
 private fun shareHistoryButton() = onView(withId(R.id.share_history_multi_select))
 
-private fun openInNewTabButton() = onView(withText("Open in new tab"))
-
 private fun redesignedBookmarksOpenInNewTabButton(composeTestRule: ComposeTestRule) =
     composeTestRule.onNodeWithText(getStringResource(R.string.bookmark_menu_open_in_new_tab_button))
-
-private fun openInPrivateTabButton() = onView(withText("Open in private tab"))
 
 private fun redesignedBookmarksDeleteButton(composeTestRule: ComposeTestRule) =
     composeTestRule.onNodeWithText(getStringResource(R.string.bookmark_menu_delete_button))

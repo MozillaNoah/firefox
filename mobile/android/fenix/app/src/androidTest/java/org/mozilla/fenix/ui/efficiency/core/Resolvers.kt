@@ -151,6 +151,7 @@ object Resolvers {
             Extra.CLICKABLE_WITHOUT_TEXT -> base and hasClickAction() and !hasText(second)
             Extra.EDITABLE_UNDER -> hasSetTextAction() and hasAnyAncestor(hasTestTag(selector.value))
             Extra.ANCESTOR_TAG -> base and hasAnyAncestor(hasTestTag(second))
+            Extra.ANCESTOR_TEXT -> base and hasAnyAncestor(hasText(second))
             else -> base
         }
     }

@@ -22,13 +22,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.RootMatchers.isDialog
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import org.junit.Assert.assertTrue
 import org.mozilla.fenix.R
 import org.mozilla.fenix.helpers.Constants.LONG_CLICK_DURATION
@@ -36,21 +29,15 @@ import org.mozilla.fenix.helpers.Constants.TAG
 import org.mozilla.fenix.helpers.DataGenerationHelper.getStringResource
 import org.mozilla.fenix.helpers.MatcherHelper.assertUIObjectExists
 import org.mozilla.fenix.helpers.MatcherHelper.itemContainingText
-import org.mozilla.fenix.helpers.MatcherHelper.itemWithResId
 import org.mozilla.fenix.helpers.MatcherHelper.itemWithText
 import org.mozilla.fenix.helpers.TestAssetHelper.waitingTime
 import org.mozilla.fenix.helpers.TestHelper.appContext
-import org.mozilla.fenix.helpers.TestHelper.packageName
 import org.mozilla.fenix.helpers.TestHelper.snackbarButton
-import org.mozilla.fenix.helpers.click
 import org.mozilla.fenix.library.history.ui.HistoryTestTag
+import org.mozilla.fenix.library.historymetadata.ui.HistoryMetadataGroupTestTag
 import org.mozilla.fenix.library.ui.LibraryTopAppBarTestTag
 
-/**
- * Implementation of Robot Pattern for the history menu.
- *
- * Also used for the history search group screen, which is still built with Android views.
- */
+/** Implementation of Robot Pattern for the history menu and the history search group screen. */
 class HistoryRobot(private val composeTestRule: ComposeTestRule) {
 
     fun verifyHistoryMenuView(historyItemExists: Boolean = false) {
@@ -201,18 +188,35 @@ class HistoryRobot(private val composeTestRule: ComposeTestRule) {
     }
 
     fun clickDeleteSearchGroupButton() {
+        Log.i(TAG, "clickDeleteSearchGroupButton: Waiting for $waitingTime ms for delete search group button to exist")
+        composeTestRule.waitUntilAtLeastOneExists(hasTestTag(HistoryMetadataGroupTestTag.DELETE_ALL_BUTTON), waitingTime)
+        Log.i(TAG, "clickDeleteSearchGroupButton: Waited for $waitingTime ms for delete search group button to exist")
         Log.i(TAG, "clickDeleteSearchGroupButton: Trying to click delete search group button")
-        onView(withId(R.id.history_delete)).click()
+        composeTestRule.onNodeWithTag(HistoryMetadataGroupTestTag.DELETE_ALL_BUTTON).performClick()
         Log.i(TAG, "clickDeleteSearchGroupButton: Clicked delete search group button")
     }
 
     fun confirmDeleteSearchGroup() {
+        Log.i(TAG, "confirmDeleteSearchGroup: Waiting for $waitingTime ms for the delete search group dialog to exist")
+        composeTestRule.waitUntilAtLeastOneExists(hasTestTag(HistoryMetadataGroupTestTag.DELETE_ALL_DIALOG), waitingTime)
+        Log.i(TAG, "confirmDeleteSearchGroup: Waited for $waitingTime ms for the delete search group dialog to exist")
         Log.i(TAG, "confirmDeleteSearchGroup: Trying to click \"Delete\" dialog button")
-        onView(withText(getStringResource(R.string.delete_history_group_prompt_allow)))
-            .inRoot(isDialog())
-            .check(matches(isDisplayed()))
-            .click()
+        composeTestRule
+            .onNodeWithTag(HistoryMetadataGroupTestTag.DELETE_ALL_DIALOG_CONFIRM)
+            .assertIsDisplayed()
+            .assert(hasText(getStringResource(R.string.delete_history_group_prompt_allow)))
+            .performClick()
         Log.i(TAG, "confirmDeleteSearchGroup: Clicked \"Delete\" dialog button")
+    }
+
+    fun longClickSearchGroupItem(url: Uri) {
+        val item = searchGroupItem(url.toString())
+        Log.i(TAG, "longClickSearchGroupItem: Waiting for $waitingTime ms for group item with url: $url to exist")
+        composeTestRule.waitUntilAtLeastOneExists(item, waitingTime)
+        Log.i(TAG, "longClickSearchGroupItem: Waited for $waitingTime ms for group item with url: $url to exist")
+        Log.i(TAG, "longClickSearchGroupItem: Trying to long click group item with url: $url")
+        composeTestRule.onNode(item).performTouchInput { longClick(durationMillis = LONG_CLICK_DURATION) }
+        Log.i(TAG, "longClickSearchGroupItem: Long clicked group item with url: $url")
     }
 
     fun verifyUndoDeleteSnackBarButton() {
@@ -265,15 +269,7 @@ class HistoryRobot(private val composeTestRule: ComposeTestRule) {
 
         fun goBack(interact: BrowserRobot.() -> Unit): BrowserRobot.Transition {
             Log.i(TAG, "goBack: Trying to click go back menu button")
-            if (composeTestRule.onAllNodesWithTag(LibraryTopAppBarTestTag.NAVIGATE_UP_BUTTON)
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
-            ) {
-                composeTestRule.navigateUpButton().performClick()
-            } else {
-                // The history search group screen still uses the activity's toolbar.
-                onView(withContentDescription(getStringResource(R.string.action_bar_up_description))).click()
-            }
+            composeTestRule.navigateUpButton().performClick()
             Log.i(TAG, "goBack: Clicked go back menu button")
 
             BrowserRobot(composeTestRule).interact()
@@ -294,9 +290,13 @@ class HistoryRobot(private val composeTestRule: ComposeTestRule) {
         }
 
         fun openWebsiteFromSearchGroup(url: Uri, interact: BrowserRobot.() -> Unit): BrowserRobot.Transition {
-            assertUIObjectExists(itemWithResId("$packageName:id/history_metadata_group_list"))
+            val item = searchGroupItem(url.toString())
+            Log.i(TAG, "openWebsiteFromSearchGroup: Waiting for $waitingTime ms for group item with url: $url to exist")
+            composeTestRule.waitUntilAtLeastOneExists(item, waitingTime)
+            Log.i(TAG, "openWebsiteFromSearchGroup: Waited for $waitingTime ms for group item with url: $url to exist")
+            composeTestRule.onNodeWithTag(HistoryMetadataGroupTestTag.LIST).assertIsDisplayed()
             Log.i(TAG, "openWebsiteFromSearchGroup: Trying to click group item with url: $url")
-            onView(withText(url.toString())).click()
+            composeTestRule.onNode(item).performClick()
             Log.i(TAG, "openWebsiteFromSearchGroup: Clicked group item with url: $url")
 
             BrowserRobot(composeTestRule).interact()
@@ -341,6 +341,9 @@ fun historyMenu(composeTestRule: ComposeTestRule, interact: HistoryRobot.() -> U
 }
 
 private fun historyItem(text: String): SemanticsMatcher = hasTestTag(HistoryTestTag.ITEM).and(hasText(text))
+
+private fun searchGroupItem(url: String): SemanticsMatcher =
+    hasTestTag(HistoryMetadataGroupTestTag.ITEM).and(hasText(url))
 
 private fun deleteItemButton(item: String): SemanticsMatcher =
     hasContentDescription(getStringResource(R.string.history_delete_item)).and(hasAnyAncestor(historyItem(item)))

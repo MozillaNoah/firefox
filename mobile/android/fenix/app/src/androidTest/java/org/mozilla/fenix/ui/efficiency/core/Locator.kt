@@ -78,6 +78,7 @@ enum class Extra {
     CHILD_TEXT,
     EDITABLE_UNDER,
     ANCESTOR_TAG,
+    ANCESTOR_TEXT,
 }
 
 /**
@@ -114,6 +115,8 @@ val STRATEGY_LOCATORS: Map<SelectorStrategy, Locator> =
             Locator(Layer.COMPOSE, Handle.DESC, Match.SUBSTRING),
         SelectorStrategy.COMPOSE_BY_CONTENT_DESCRIPTION_UNDER_TAG to
             Locator(Layer.COMPOSE, Handle.DESC, extra = Extra.ANCESTOR_TAG),
+        SelectorStrategy.COMPOSE_BY_CONTENT_DESCRIPTION_UNDER_TEXT to
+            Locator(Layer.COMPOSE, Handle.DESC, extra = Extra.ANCESTOR_TEXT),
         SelectorStrategy.COMPOSE_BY_TEXT_UNDER_TAG to Locator(Layer.COMPOSE, Handle.TEXT, extra = Extra.ANCESTOR_TAG),
 
         // Espresso

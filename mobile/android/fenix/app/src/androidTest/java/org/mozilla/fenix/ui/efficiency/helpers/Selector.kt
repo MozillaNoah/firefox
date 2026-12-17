@@ -59,6 +59,10 @@ enum class SelectorStrategy {
     // item apart from a toolbar button with the same content description.
     COMPOSE_BY_CONTENT_DESCRIPTION_UNDER_TAG,
 
+    // A node whose content description is value, inside a node whose (merged) text includes secondaryValue. Tells
+    // apart the identical icon buttons of list rows, e.g. the delete icon of the row showing a given URL.
+    COMPOSE_BY_CONTENT_DESCRIPTION_UNDER_TEXT,
+
     // A node with the text value, inside the node tagged secondaryValue.
     COMPOSE_BY_TEXT_UNDER_TAG,
     COMPOSE_BY_TAG,

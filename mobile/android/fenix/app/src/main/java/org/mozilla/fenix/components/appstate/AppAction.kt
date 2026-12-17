@@ -42,7 +42,6 @@ import org.mozilla.fenix.home.sports.SportCardErrorState
 import org.mozilla.fenix.home.topsites.AddShortcutEntryPoint
 import org.mozilla.fenix.home.topsites.AddShortcutSource
 import org.mozilla.fenix.ipprotection.ui.IPProtectionSnackbarBinding
-import org.mozilla.fenix.library.history.PendingDeletionHistory
 import org.mozilla.fenix.messaging.MessagingState
 import org.mozilla.fenix.snackbar.SnackbarBinding
 import org.mozilla.fenix.wallpapers.Wallpaper
@@ -118,12 +117,6 @@ sealed class AppAction : Action {
     data class RemoveRecentHistoryHighlight(val highlightUrl: String) : AppAction()
 
     data class DisbandSearchGroupAction(val searchTerm: String) : AppAction()
-
-    /** Adds a set of items marked for removal to the app state, to be hidden in the UI. */
-    data class AddPendingDeletionSet(val historyItems: Set<PendingDeletionHistory>) : AppAction()
-
-    /** Removes a set of items, previously marked for removal, to be displayed again in the UI. */
-    data class UndoPendingDeletionSet(val historyItems: Set<PendingDeletionHistory>) : AppAction()
 
     /** Action dispatched when the user has authenticated with their account. */
     data object UserAccountAuthenticated : AppAction()

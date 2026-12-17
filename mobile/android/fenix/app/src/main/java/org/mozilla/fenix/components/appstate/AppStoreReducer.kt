@@ -115,11 +115,6 @@ internal object AppStoreReducer {
                         }
                 )
 
-            is AppAction.AddPendingDeletionSet ->
-                state.copy(pendingDeletionHistoryItems = state.pendingDeletionHistoryItems + action.historyItems)
-
-            is AppAction.UndoPendingDeletionSet ->
-                state.copy(pendingDeletionHistoryItems = state.pendingDeletionHistoryItems - action.historyItems)
             is AppAction.WallpaperAction.UpdateCurrentWallpaper ->
                 state.copy(wallpaperState = state.wallpaperState.copy(currentWallpaper = action.wallpaper))
             is AppAction.WallpaperAction.UpdateAvailableWallpapers ->

@@ -27,7 +27,7 @@ class HistorySearchGroupPage(composeRule: AndroidComposeTestRule<HomeActivityInt
     /** Assert the group screen for [searchTerm] is open, and that its items have rendered. */
     fun verifyGroupIsOpen(searchTerm: String): HistorySearchGroupPage {
         mozVerify(HistorySearchGroupSelectors.TOOLBAR_TITLE(searchTerm))
-        mozVerify(HistorySearchGroupSelectors.ITEM_URL)
+        mozVerify(HistorySearchGroupSelectors.ITEM)
         return this
     }
 
@@ -44,12 +44,7 @@ class HistorySearchGroupPage(composeRule: AndroidComposeTestRule<HomeActivityInt
         return this
     }
 
-    /**
-     * Delete the item for [url] by long-pressing it into multi-selection mode and using the overflow menu.
-     *
-     * The legacy robot reaches the menu with Espresso's openActionBarOverflowOrOptionsMenu, which finds no matching
-     * view on this screen; the overflow button is addressed by selector instead.
-     */
+    /** Delete the item for [url] by long-pressing it into multi-selection mode and using the overflow menu. */
     fun deleteItemWithMultiSelectOverflow(url: String): HistorySearchGroupPage {
         mozLongClick(HistorySearchGroupSelectors.ITEM_WITH_URL(url))
         mozVerify(HistorySearchGroupSelectors.MULTI_SELECT_OVERFLOW_BUTTON)
@@ -61,7 +56,7 @@ class HistorySearchGroupPage(composeRule: AndroidComposeTestRule<HomeActivityInt
 
     /** Back out of the group screen to the homepage, mirroring the legacy exitMenu. */
     fun exitToHomepage(): HistorySearchGroupPage {
-        mozPressBackUntilGone(HistorySearchGroupSelectors.NAVIGATION_TOOLBAR)
+        mozPressBackUntilGone(HistorySearchGroupSelectors.TOOLBAR)
         return this
     }
 }
