@@ -55,11 +55,13 @@ sealed class HistoryMetadataGroupFragmentAction : Action {
  * @property items The list of [History.Metadata] to display.
  * @property pendingDeletionItems The set of [PendingDeletionHistory] marked for removal.
  * @property isEmpty Whether or not the screen is empty.
+ * @property selectedItems The items selected in multi-select mode.
  */
 data class HistoryMetadataGroupFragmentState(
     val items: List<History.Metadata>,
     val pendingDeletionItems: Set<PendingDeletionHistory>,
     val isEmpty: Boolean,
+    val selectedItems: Set<History.Metadata> = emptySet(),
 ) : State
 
 /**
@@ -75,36 +77,12 @@ private fun historyStateReducer(
 ): HistoryMetadataGroupFragmentState {
     return when (action) {
         is HistoryMetadataGroupFragmentAction.UpdateHistoryItems -> state.copy(items = action.items)
-        is HistoryMetadataGroupFragmentAction.Select ->
-            state.copy(
-                items =
-                    state.items.toMutableList().map {
-                        if (it == action.item) {
-                            it.copy(selected = true)
-                        } else {
-                            it
-                        }
-                    }
-            )
-        is HistoryMetadataGroupFragmentAction.Deselect ->
-            state.copy(
-                items =
-                    state.items.toMutableList().map {
-                        if (it == action.item) {
-                            it.copy(selected = false)
-                        } else {
-                            it
-                        }
-                    }
-            )
-        is HistoryMetadataGroupFragmentAction.DeselectAll ->
-            state.copy(items = state.items.toMutableList().map { it.copy(selected = false) })
-        is HistoryMetadataGroupFragmentAction.Delete -> {
-            val items = state.items.toMutableList()
-            items.remove(action.item)
-            state.copy(items = items)
-        }
-        is HistoryMetadataGroupFragmentAction.DeleteAll -> state.copy(items = emptyList())
+        is HistoryMetadataGroupFragmentAction.Select -> state.copy(selectedItems = state.selectedItems + action.item)
+        is HistoryMetadataGroupFragmentAction.Deselect -> state.copy(selectedItems = state.selectedItems - action.item)
+        is HistoryMetadataGroupFragmentAction.DeselectAll -> state.copy(selectedItems = emptySet())
+        is HistoryMetadataGroupFragmentAction.Delete ->
+            state.copy(items = state.items - action.item, selectedItems = state.selectedItems - action.item)
+        is HistoryMetadataGroupFragmentAction.DeleteAll -> state.copy(items = emptyList(), selectedItems = emptySet())
         is HistoryMetadataGroupFragmentAction.UpdatePendingDeletionItems ->
             state.copy(pendingDeletionItems = action.pendingDeletionItems)
         is HistoryMetadataGroupFragmentAction.ChangeEmptyState -> state.copy(isEmpty = action.isEmpty)

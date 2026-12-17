@@ -17,14 +17,10 @@ import org.mozilla.fenix.utils.Settings.Companion.searchGroupMinimumSites
 
 private const val BUFFER_TIME = 15000 // 15 seconds in ms
 
-/**
- * Class representing a history entry. Contrast this with [History] that's the same, but with an assigned position, for
- * pagination and display purposes.
- */
+/** Class representing a history entry as read from storage. See [toHistory] for its UI counterpart [History]. */
 sealed class HistoryDB {
     abstract val title: String
     abstract val visitedAt: Long
-    abstract val selected: Boolean
     val historyTimeGroup: HistoryItemTimeGroup by lazy {
         HistoryItemTimeGroup.timeGroupForTimestamp(visitedAt)
     }
@@ -33,7 +29,6 @@ sealed class HistoryDB {
         override val title: String,
         val url: String,
         override val visitedAt: Long,
-        override val selected: Boolean = false,
         val isRemote: Boolean = false,
     ) : HistoryDB()
 
@@ -43,16 +38,45 @@ sealed class HistoryDB {
         override val visitedAt: Long,
         val totalViewTime: Int,
         val historyMetadataKey: HistoryMetadataKey,
-        override val selected: Boolean = false,
     ) : HistoryDB()
 
     data class Group(
         override val title: String,
         override val visitedAt: Long,
         val items: List<Metadata>,
-        override val selected: Boolean = false,
     ) : HistoryDB()
 }
+
+/** Maps a [HistoryDB] read from storage to the [History] displayed in the UI. */
+fun HistoryDB.toHistory(): History =
+    when (this) {
+        is HistoryDB.Regular ->
+            History.Regular(
+                title = title,
+                url = url,
+                visitedAt = visitedAt,
+                historyTimeGroup = historyTimeGroup,
+                isRemote = isRemote,
+            )
+        is HistoryDB.Metadata -> toHistoryMetadata()
+        is HistoryDB.Group ->
+            History.Group(
+                title = title,
+                visitedAt = visitedAt,
+                historyTimeGroup = historyTimeGroup,
+                items = items.map { it.toHistoryMetadata() },
+            )
+    }
+
+private fun HistoryDB.Metadata.toHistoryMetadata() =
+    History.Metadata(
+        title = title,
+        url = url,
+        visitedAt = visitedAt,
+        historyTimeGroup = historyTimeGroup,
+        totalViewTime = totalViewTime,
+        historyMetadataKey = historyMetadataKey,
+    )
 
 private fun HistoryMetadata.toHistoryDBMetadata(): HistoryDB.Metadata {
     return HistoryDB.Metadata(
@@ -74,6 +98,9 @@ interface PagedHistoryProvider {
      * @return list of [HistoryDB]
      */
     suspend fun getHistory(offset: Int, numberOfItems: Int): List<HistoryDB>
+
+    /** Removes [group] and any corresponding history visits. */
+    suspend fun deleteMetadataSearchGroup(group: History.Group)
 }
 
 /** @param historyStorage An instance [PlacesHistoryStorage] that provides read/write methods for history data. */
@@ -131,8 +158,7 @@ class DefaultPagedHistoryProvider(private val historyStorage: PlacesHistoryStora
         return getHistoryAndSearchGroups(offset, numberOfItems)
     }
 
-    /** Removes [group] and any corresponding history visits. */
-    suspend fun deleteMetadataSearchGroup(group: History.Group) {
+    override suspend fun deleteMetadataSearchGroup(group: History.Group) {
         // The intention is to delete items from history for good.
         // Corresponding metadata items would also be removed,
         // because of ON DELETE CASCADE relation in DB schema.

@@ -84,10 +84,7 @@ class DefaultRecentVisitsController(
         navController.navigate(
             HomeFragmentDirections.actionGlobalHistoryMetadataGroup(
                 title = recentHistoryGroup.title,
-                historyMetadataItems =
-                    recentHistoryGroup.historyMetadata
-                        .mapIndexed { index, item -> item.toHistoryMetadata(index) }
-                        .toTypedArray(),
+                historyMetadataItems = recentHistoryGroup.historyMetadata.map { it.toHistoryMetadata() }.toTypedArray(),
             )
         )
     }

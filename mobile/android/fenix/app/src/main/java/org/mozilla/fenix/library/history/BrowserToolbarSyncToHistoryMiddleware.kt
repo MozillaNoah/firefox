@@ -10,13 +10,14 @@ import mozilla.components.compose.browser.toolbar.store.BrowserToolbarState
 import mozilla.components.compose.browser.toolbar.store.BrowserToolbarStore
 import mozilla.components.lib.state.Middleware
 import mozilla.components.lib.state.Store
-import org.mozilla.fenix.library.history.HistoryFragmentAction.SearchDismissed
+import org.mozilla.fenix.library.history.store.HistoryAction.SearchDismissed
+import org.mozilla.fenix.library.history.store.HistoryStore
 
 /**
  * [BrowserToolbarStore] middleware that will synchronize history searches being ended when the toolbar exits search
  * mode.
  */
-class BrowserToolbarSyncToHistoryMiddleware(private val historyStore: HistoryFragmentStore) :
+class BrowserToolbarSyncToHistoryMiddleware(private val historyStore: HistoryStore) :
     Middleware<BrowserToolbarState, BrowserToolbarAction> {
     override fun invoke(
         store: Store<BrowserToolbarState, BrowserToolbarAction>,

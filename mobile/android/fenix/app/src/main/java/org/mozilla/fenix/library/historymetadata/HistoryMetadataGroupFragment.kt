@@ -77,7 +77,7 @@ class HistoryMetadataGroupFragment :
         registerForVerification(onVerified = ::openHistoryInPrivate)
 
     override val selectedItems: Set<History.Metadata>
-        get() = historyMetadataGroupStore.state.items.filter { it.selected }.toSet()
+        get() = historyMetadataGroupStore.state.selectedItems
 
     override fun onCreateView(
         inflater: LayoutInflater,

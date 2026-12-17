@@ -484,9 +484,7 @@
     <fragment
         android:id="@+id/historyFragment"
         android:name="org.mozilla.fenix.library.history.HistoryFragment"
-        android:label="@string/library_history"
-        tools:layout="@layout/fragment_history">
-    </fragment>
+        android:label="@string/library_history" />
 
     <fragment
         android:id="@+id/historyMetadataGroupFragment"

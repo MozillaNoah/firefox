@@ -31,7 +31,6 @@ class HistoryMetadataGroupItemViewHolderTest {
 
     private val item =
         History.Metadata(
-            position = 1,
             title = "Mozilla",
             url = "mozilla.org",
             visitedAt = 0,

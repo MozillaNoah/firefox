@@ -56,12 +56,7 @@ class HistoryMetadataGroupView(
         binding.historyMetadataGroupList.isInvisible = state.isEmpty
         binding.historyMetadataGroupEmptyView.isVisible = state.isEmpty
 
-        val selectedHistoryItems =
-            state.items
-                .filter {
-                    it.selected
-                }
-                .toSet()
+        val selectedHistoryItems = state.selectedItems
 
         historyMetadataGroupAdapter.updatePendingDeletionItems(state.pendingDeletionItems)
         historyMetadataGroupAdapter.updateSelectedItems(selectedHistoryItems)

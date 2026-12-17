@@ -483,8 +483,8 @@ class SearchTest {
                 )
             }
             .openRecentlyVisitedSearchGroupHistoryList(queryString) {
-                clickDeleteAllHistoryButton()
-                confirmDeleteAllHistory()
+                clickDeleteSearchGroupButton()
+                confirmDeleteSearchGroup()
                 verifySnackBarText(expectedText = "Group deleted")
                 verifyHistoryItemExists(shouldExist = false, firstPageUrl.toString())
             }

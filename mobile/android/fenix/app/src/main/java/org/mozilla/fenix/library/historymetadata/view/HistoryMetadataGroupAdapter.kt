@@ -82,7 +82,7 @@ class HistoryMetadataGroupAdapter(
 
     internal object DiffCallback : DiffUtil.ItemCallback<History.Metadata>() {
         override fun areContentsTheSame(oldItem: History.Metadata, newItem: History.Metadata): Boolean =
-            oldItem.position == newItem.position
+            oldItem == newItem
 
         override fun areItemsTheSame(oldItem: History.Metadata, newItem: History.Metadata): Boolean = oldItem == newItem
     }

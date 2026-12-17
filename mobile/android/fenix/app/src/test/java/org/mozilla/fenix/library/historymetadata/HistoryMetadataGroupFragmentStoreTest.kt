@@ -23,7 +23,6 @@ class HistoryMetadataGroupFragmentStoreTest {
 
     private val mozillaHistoryMetadataItem =
         History.Metadata(
-            position = 1,
             title = "Mozilla",
             url = "mozilla.org",
             visitedAt = 0,
@@ -33,7 +32,6 @@ class HistoryMetadataGroupFragmentStoreTest {
         )
     private val firefoxHistoryMetadataItem =
         History.Metadata(
-            position = 1,
             title = "Firefox",
             url = "firefox.com",
             visitedAt = 0,
@@ -70,18 +68,15 @@ class HistoryMetadataGroupFragmentStoreTest {
 
         store.dispatch(HistoryMetadataGroupFragmentAction.UpdateHistoryItems(items))
 
-        assertFalse(store.state.items[0].selected)
-        assertFalse(store.state.items[1].selected)
+        assertTrue(store.state.selectedItems.isEmpty())
 
         store.dispatch(HistoryMetadataGroupFragmentAction.Select(mozillaHistoryMetadataItem))
 
-        assertTrue(store.state.items[0].selected)
-        assertFalse(store.state.items[1].selected)
+        assertEquals(setOf(mozillaHistoryMetadataItem), store.state.selectedItems)
 
         store.dispatch(HistoryMetadataGroupFragmentAction.Deselect(store.state.items[0]))
 
-        assertFalse(store.state.items[0].selected)
-        assertFalse(store.state.items[1].selected)
+        assertTrue(store.state.selectedItems.isEmpty())
     }
 
     @Test
@@ -92,8 +87,7 @@ class HistoryMetadataGroupFragmentStoreTest {
         store.dispatch(HistoryMetadataGroupFragmentAction.Select(mozillaHistoryMetadataItem))
         store.dispatch(HistoryMetadataGroupFragmentAction.DeselectAll)
 
-        assertFalse(store.state.items[0].selected)
-        assertFalse(store.state.items[1].selected)
+        assertTrue(store.state.selectedItems.isEmpty())
     }
 
     @Test
@@ -101,10 +95,12 @@ class HistoryMetadataGroupFragmentStoreTest {
         val items = listOf(mozillaHistoryMetadataItem, firefoxHistoryMetadataItem)
 
         store.dispatch(HistoryMetadataGroupFragmentAction.UpdateHistoryItems(items))
+        store.dispatch(HistoryMetadataGroupFragmentAction.Select(mozillaHistoryMetadataItem))
         store.dispatch(HistoryMetadataGroupFragmentAction.Delete(mozillaHistoryMetadataItem))
 
         assertEquals(1, store.state.items.size)
         assertEquals(firefoxHistoryMetadataItem, store.state.items.first())
+        assertTrue(store.state.selectedItems.isEmpty())
     }
 
     @Test
@@ -112,9 +108,11 @@ class HistoryMetadataGroupFragmentStoreTest {
         val items = listOf(mozillaHistoryMetadataItem, firefoxHistoryMetadataItem)
 
         store.dispatch(HistoryMetadataGroupFragmentAction.UpdateHistoryItems(items))
+        store.dispatch(HistoryMetadataGroupFragmentAction.Select(mozillaHistoryMetadataItem))
         store.dispatch(HistoryMetadataGroupFragmentAction.DeleteAll)
 
         assertEquals(0, store.state.items.size)
+        assertTrue(store.state.selectedItems.isEmpty())
     }
 
     @Test
