@@ -5,9 +5,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <dimen name="crash_reporter_close_tab_button_horizontal_margin">26dp</dimen>
     <dimen name="crash_reporter_close_tab_button_bottom_margin">24dp</dimen>
-    <dimen name="library_item_height">56dp</dimen>
     <dimen name="library_item_icon_margin_horizontal">16dp</dimen>
-    <dimen name="history_favicon_width_height">48dp</dimen>
     <dimen name="tab_corner_radius">8dp</dimen>
     <dimen name="material_dialog_corner_radius">28dp</dimen>"
     <dimen name="preference_icon_drawable_size">24dp</dimen>
